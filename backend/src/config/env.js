@@ -40,7 +40,7 @@ export function parseEnv(rawInput = process.env) {
   const rawCors = parsed.CORS_ORIGINS ?? (isProd ? '' : 'http://localhost:3000,http://localhost:5173');
   const corsOrigins = rawCors
     .split(',')
-    .map((s) => s.trim())
+    .map((s) => s.trim().replace(/\/+$/, ''))
     .filter(Boolean);
 
   if (corsOrigins.includes('*')) {

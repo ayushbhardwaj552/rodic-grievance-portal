@@ -21,17 +21,20 @@ describe('Phase 1 P0 Fixes: Env Guards, CORS Allowlist, Pool Error Handling & Lo
     expect(() => parseEnv({ ...baseProd, JWT_SECRET: 'too-short-secret' })).toThrow(/JWT_SECRET/);
   });
 
-  it('disables ENABLE_TEST_CLOCK and enables COOKIE_SECURE by default in production', () => {
+  it('disables ENABLE_TEST_CLOCK, normalizes CORS trailing slashes, and enables COOKIE_SECURE by default in production', () => {
     const cfg = parseEnv({
       NODE_ENV: 'production',
       JWT_SECRET: 'prod-strong-secret-key-at-least-32-characters-long',
-      CORS_ORIGINS: 'https://portal.rodic.in'
+      CORS_ORIGINS: 'https://portal.rodic.in/, https://rodic-grievance-portal.vercel.app///'
     });
 
     expect(cfg.ENABLE_TEST_CLOCK).toBe(false);
     expect(cfg.COOKIE_SECURE).toBe(true);
     expect(cfg.COOKIE_SAMESITE).toBe('lax');
-    expect(cfg.CORS_ORIGINS).toEqual(['https://portal.rodic.in']);
+    expect(cfg.CORS_ORIGINS).toEqual([
+      'https://portal.rodic.in',
+      'https://rodic-grievance-portal.vercel.app'
+    ]);
   });
 
   it('requires COOKIE_SECURE=true when COOKIE_SAMESITE=none', () => {
