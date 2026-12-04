@@ -1,0 +1,32 @@
+{
+  "name": "rodic-grievance-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint src",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.66.0",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.475.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^7.2.0",
+    "recharts": "^2.15.1",
+    "tailwind-merge": "^3.0.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@tailwindcss/postcss": "^4.0.6",
+    "@vitejs/plugin-react": "^4.3.4",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "postcss": "^8.5.1",
+    "tailwindcss": "^4.0.6",
+    "vite": "^6.1.0"
+  }
+}

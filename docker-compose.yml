@@ -1,0 +1,103 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: rodic-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rodic_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rodic_admin_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-rodic_grievance}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rodic_admin} -d ${POSTGRES_DB:-rodic_grievance}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app-1:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: rodic-app-1
+    environment:
+      NODE_ENV: development
+      PORT: 4000
+      INSTANCE_ID: app-1
+      DATABASE_URL: postgres://${POSTGRES_USER:-rodic_admin}:${POSTGRES_PASSWORD:-rodic_admin_secret}@db:5432/${POSTGRES_DB:-rodic_grievance}
+      APP_DB_URL: postgres://rodic_app:rodic_app_secret@db:5432/${POSTGRES_DB:-rodic_grievance}
+      JWT_SECRET: ${JWT_SECRET:-dev-super-secret-change-in-production-min-32-chars}
+      JWT_EXPIRES_IN: 12h
+      COOKIE_NAME: rodic_token
+      COOKIE_SECURE: "false"
+      ENABLE_TEST_CLOCK: "true"
+      ESCALATION_POLL_MS: 15000
+      UPLOAD_DIR: /app/uploads
+      VARIANT: ${VARIANT:-NONE}
+      DUPLICATE_SIMILARITY_THRESHOLD: ${DUPLICATE_SIMILARITY_THRESHOLD:-0.35}
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4000/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app-2:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: rodic-app-2
+    environment:
+      NODE_ENV: development
+      PORT: 4000
+      INSTANCE_ID: app-2
+      DATABASE_URL: postgres://${POSTGRES_USER:-rodic_admin}:${POSTGRES_PASSWORD:-rodic_admin_secret}@db:5432/${POSTGRES_DB:-rodic_grievance}
+      APP_DB_URL: postgres://rodic_app:rodic_app_secret@db:5432/${POSTGRES_DB:-rodic_grievance}
+      JWT_SECRET: ${JWT_SECRET:-dev-super-secret-change-in-production-min-32-chars}
+      JWT_EXPIRES_IN: 12h
+      COOKIE_NAME: rodic_token
+      COOKIE_SECURE: "false"
+      ENABLE_TEST_CLOCK: "true"
+      ESCALATION_POLL_MS: 15000
+      UPLOAD_DIR: /app/uploads
+      VARIANT: ${VARIANT:-NONE}
+      DUPLICATE_SIMILARITY_THRESHOLD: ${DUPLICATE_SIMILARITY_THRESHOLD:-0.35}
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      app-1:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4000/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: rodic-web
+    ports:
+      - "3000:80"
+    depends_on:
+      app-1:
+        condition: service_healthy
+      app-2:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:80/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pg_data:
+  uploads_data:

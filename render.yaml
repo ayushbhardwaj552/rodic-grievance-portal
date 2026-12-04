@@ -1,0 +1,36 @@
+databases:
+  - name: rodic-grievance-db
+    plan: free
+    databaseName: rodic_grievance
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: rodic-grievance-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "10000"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: rodic-grievance-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: "none"
+      - key: VARIANT
+        value: "B"
+      - key: ENABLE_TEST_CLOCK
+        value: "false" # Set to "true" temporarily in Render Dashboard if you want to demo SLA escalation fast-forwarding
+      - key: CORS_ORIGINS
+        sync: false # Enter your Vercel frontend URL(s), e.g. https://rodic-grievance-portal.vercel.app
